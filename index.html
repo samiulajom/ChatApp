@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="ChitChat"/>
+<meta name="theme-color" content="#6c63ff"/>
+<title>ChitChat Messenger</title>
+<link rel="manifest" href="manifest.json"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #0f0f1a;
+  --bg2: #1a1a2e;
+  --bg3: #16213e;
+  --surface: #1e1e35;
+  --surface2: #252545;
+  --accent: #6c63ff;
+  --accent2: #ff6584;
+  --accent3: #43e97b;
+  --text: #f0f0ff;
+  --text2: #9898c0;
+  --text3: #5555aa;
+  --bubble-out: linear-gradient(135deg, #6c63ff, #a855f7);
+  --bubble-in: #1e1e35;
+  --radius: 20px;
+  --radius-sm: 12px;
+  --shadow: 0 8px 32px rgba(108,99,255,0.15);
+  --online: #43e97b;
+  --danger: #ff4757;
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html, body { height:100%; overflow:hidden; background:var(--bg); font-family:'Nunito',sans-serif; color:var(--text); }
+
+/* SCREENS */
+.screen { display:none; height:100dvh; flex-direction:column; overflow:hidden; }
+.screen.active { display:flex; }
+
+/* ===== SPLASH SCREEN ===== */
+#splash {
+  align-items:center; justify-content:center;
+  background: radial-gradient(ellipse at 50% 40%, #1a1040 0%, #0f0f1a 70%);
+}
+.splash-logo {
+  width:100px; height:100px;
+  background: linear-gradient(135deg, #6c63ff, #a855f7);
+  border-radius:30px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:48px;
+  box-shadow: 0 20px 60px rgba(108,99,255,0.5);
+  animation: float 2s ease-in-out infinite;
+  margin-bottom:24px;
+}
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+.splash-title { font-family:'Poppins',sans-serif; font-size:32px; font-weight:700; color:var(--text); }
+.splash-sub { color:var(--text2); margin-top:8px; font-size:15px; }
+.splash-btn {
+  margin-top:48px; padding:16px 48px;
+  background: linear-gradient(135deg, #6c63ff, #a855f7);
+  color:white; border:none; border-radius:50px;
+  font-size:16px; font-weight:700; font-family:'Nunito',sans-serif;
+  cursor:pointer; box-shadow:0 8px 30px rgba(108,99,255,0.4);
+  transition:transform 0.2s, box-shadow 0.2s;
+}
+.splash-btn:active { transform:scale(0.96); }
+
+/* ===== AUTH SCREEN ===== */
+#auth {
+  background: radial-gradient(ellipse at 30% 20%, #1a1040 0%, #0f0f1a 60%);
+  padding:40px 24px;
+  align-items:center; justify-content:center;
+}
+.auth-card {
+  width:100%; max-width:380px;
+  background:var(--surface); border-radius:24px;
+  padding:32px 24px; box-shadow:var(--shadow);
+}
+.auth-title { font-size:24px; font-weight:800; margin-bottom:6px; }
+.auth-sub { color:var(--text2); font-size:14px; margin-bottom:28px; }
+.auth-tabs { display:flex; gap:4px; background:var(--bg2); border-radius:12px; padding:4px; margin-bottom:24px; }
+.auth-tab {
+  flex:1; padding:10px; text-align:center; border-radius:9px;
+  font-weight:700; font-size:14px; cursor:pointer; color:var(--text2);
+  transition:all 0.2s;
+}
+.auth-tab.active { background:var(--accent); color:white; }
+.field { margin-bottom:16px; }
+.field label { display:block; font-size:13px; font-weight:700; color:var(--text2); margin-bottom:6px; }
+.field input {
+  width:100%; padding:13px 16px;
+  background:var(--bg2); border:1.5px solid transparent;
+  border-radius:12px; color:var(--text); font-size:15px;
+  font-family:'Nunito',sans-serif; outline:none;
+  transition:border 0.2s;
+}
+.field input:focus { border-color:var(--accent); }
+.auth-action {
+  width:100%; padding:14px;
+  background: linear-gradient(135deg, #6c63ff, #a855f7);
+  color:white; border:none; border-radius:12px;
+  font-size:16px; font-weight:800; font-family:'Nunito',sans-serif;
+  cursor:pointer; margin-top:8px;
+  transition:transform 0.2s, opacity 0.2s;
+}
+.auth-action:active { transform:scale(0.98); opacity:0.9; }
+
+/* ===== CHATS LIST SCREEN ===== */
+#chatlist { background:var(--bg); }
+.topbar {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:16px 20px 12px;
+  background:var(--bg);
+  padding-top: calc(16px + env(safe-area-inset-top, 0px));
+}
+.topbar-title { font-size:22px; font-weight:800; }
+.topbar-actions { display:flex; gap:8px; }
+.icon-btn {
+  width:40px; height:40px; border-radius:50%;
+  background:var(--surface); border:none; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  font-size:18px; color:var(--text); transition:background 0.2s;
+}
+.icon-btn:active { background:var(--surface2); }
+.search-wrap { padding:0 16px 12px; }
+.search-box {
+  display:flex; align-items:center; gap:10px;
+  background:var(--surface); border-radius:14px; padding:10px 14px;
+}
+.search-box input {
+  flex:1; background:transparent; border:none; outline:none;
+  color:var(--text); font-size:15px; font-family:'Nunito',sans-serif;
+}
+.chat-list { flex:1; overflow-y:auto; padding:0 12px; }
+.chat-item {
+  display:flex; align-items:center; gap:14px;
+  padding:12px; border-radius:16px;
+  cursor:pointer; transition:background 0.2s; position:relative;
+  margin-bottom:2px;
+}
+.chat-item:active { background:var(--surface); }
+.chat-item.unread { background:rgba(108,99,255,0.05); }
+.avatar {
+  width:54px; height:54px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:22px; font-weight:800; flex-shrink:0;
+  position:relative;
+}
+.av-online::after {
+  content:''; position:absolute; bottom:2px; right:2px;
+  width:12px; height:12px; background:var(--online);
+  border-radius:50%; border:2px solid var(--bg);
+}
+.chat-info { flex:1; min-width:0; }
+.chat-name { font-weight:700; font-size:15px; }
+.chat-preview { color:var(--text2); font-size:13px; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.chat-meta { text-align:right; flex-shrink:0; }
+.chat-time { font-size:12px; color:var(--text3); }
+.badge {
+  background:var(--accent); color:white; font-size:11px; font-weight:800;
+  min-width:20px; height:20px; border-radius:10px; padding:0 6px;
+  display:flex; align-items:center; justify-content:center;
+  margin-top:4px; margin-left:auto;
+}
+.bottom-nav {
+  display:flex; padding:8px 16px;
+  padding-bottom:calc(8px + env(safe-area-inset-bottom, 0px));
+  background:var(--surface); border-top:1px solid rgba(255,255,255,0.04);
+}
+.nav-item {
+  flex:1; display:flex; flex-direction:column; align-items:center; gap:4px;
+  padding:8px; border-radius:12px; cursor:pointer;
+  transition:all 0.2s; color:var(--text3);
+}
+.nav-item.active { color:var(--accent); }
+.nav-icon { font-size:22px; }
+.nav-label { font-size:10px; font-weight:700; }
+
+/* ===== CHAT SCREEN ===== */
+#chat { background:var(--bg3); }
+.chat-topbar {
+  display:flex; align-items:center; gap:12px;
+  padding:12px 16px;
+  padding-top:calc(12px + env(safe-area-inset-top, 0px));
+  background:var(--surface);
+  border-bottom:1px solid rgba(255,255,255,0.04);
+}
+.back-btn {
+  background:none; border:none; color:var(--text);
+  font-size:22px; cursor:pointer; padding:4px;
+}
+.chat-topbar-info { flex:1; cursor:pointer; }
+.chat-topbar-name { font-weight:800; font-size:16px; }
+.chat-topbar-status { font-size:12px; color:var(--online); margin-top:1px; }
+.chat-actions { display:flex; gap:8px; }
+.messages { flex:1; overflow-y:auto; padding:16px 12px; display:flex; flex-direction:column; gap:4px; }
+.msg-row { display:flex; align-items:flex-end; gap:8px; }
+.msg-row.out { flex-direction:row-reverse; }
+.msg-avatar { width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:800; flex-shrink:0; }
+.msg-bubble-wrap { max-width:75%; display:flex; flex-direction:column; }
+.msg-row.out .msg-bubble-wrap { align-items:flex-end; }
+.msg-bubble {
+  padding:10px 14px; border-radius:18px;
+  font-size:14px; line-height:1.5;
+  position:relative; cursor:pointer;
+  word-break:break-word;
+}
+.msg-row.out .msg-bubble { background:var(--bubble-out); color:white; border-bottom-right-radius:4px; }
+.msg-row.in .msg-bubble { background:var(--bubble-in); color:var(--text); border-bottom-left-radius:4px; }
+.msg-bubble.deleted { opacity:0.4; font-style:italic; font-size:13px; }
+.msg-time { font-size:10px; color:var(--text3); margin-top:4px; padding:0 4px; }
+.msg-row.out .msg-time { text-align:right; }
+.msg-reactions { display:flex; gap:4px; flex-wrap:wrap; margin-top:4px; }
+.reaction-badge {
+  background:var(--surface2); border-radius:20px; padding:2px 8px;
+  font-size:13px; cursor:pointer; border:1.5px solid transparent;
+  transition:all 0.2s;
+}
+.reaction-badge.mine { border-color:var(--accent); }
+.msg-file {
+  display:flex; align-items:center; gap:10px;
+  background:rgba(255,255,255,0.07); border-radius:12px; padding:10px 14px;
+}
+.msg-img { width:180px; border-radius:12px; display:block; }
+.msg-video-call, .msg-audio-call {
+  display:flex; align-items:center; gap:10px;
+  padding:10px 14px;
+  background:rgba(108,99,255,0.15); border-radius:14px;
+  font-size:14px;
+}
+/* Typing indicator */
+.typing-row { display:flex; align-items:flex-end; gap:8px; }
+.typing-bubble { background:var(--bubble-in); padding:12px 16px; border-radius:18px; border-bottom-left-radius:4px; }
+.typing-dots { display:flex; gap:4px; }
+.typing-dots span {
+  width:7px; height:7px; background:var(--text3); border-radius:50%;
+  animation: typing 1.2s ease-in-out infinite;
+}
+.typing-dots span:nth-child(2) { animation-delay:0.2s; }
+.typing-dots span:nth-child(3) { animation-delay:0.4s; }
+@keyframes typing { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-6px)} }
+/* Input area */
+.input-area {
+  display:flex; align-items:flex-end; gap:8px;
+  padding:10px 12px;
+  padding-bottom:calc(10px + env(safe-area-inset-bottom, 0px));
+  background:var(--surface);
+  border-top:1px solid rgba(255,255,255,0.04);
+}
+.attach-btn, .emoji-btn, .send-btn {
+  width:40px; height:40px; border-radius:50%;
+  border:none; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  font-size:20px; flex-shrink:0;
+  transition:transform 0.2s;
+}
+.attach-btn { background:var(--surface2); color:var(--text2); }
+.emoji-btn { background:var(--surface2); color:var(--text2); }
+.send-btn { background:linear-gradient(135deg, #6c63ff, #a855f7); color:white; }
+.send-btn:active { transform:scale(0.9); }
+.msg-input-wrap {
+  flex:1; background:var(--bg2); border-radius:20px;
+  padding:8px 14px; min-height:40px; max-height:120px;
+  overflow-y:auto; color:var(--text);
+  font-size:15px; font-family:'Nunito',sans-serif;
+  outline:none; line-height:1.5;
+}
+.msg-input-wrap:empty::before { content:attr(placeholder); color:var(--text3); }
+
+/* ===== CONTEXT MENU ===== */
+.ctx-menu {
+  position:fixed; z-index:1000;
+  background:var(--surface2); border-radius:16px;
+  padding:8px; min-width:180px;
+  box-shadow:0 8px 40px rgba(0,0,0,0.5);
+  animation:ctxIn 0.15s ease;
+}
+@keyframes ctxIn { from{opacity:0;transform:scale(0.9)} to{opacity:1;transform:scale(1)} }
+.ctx-item {
+  display:flex; align-items:center; gap:12px;
+  padding:12px 14px; border-radius:10px;
+  cursor:pointer; font-size:14px; font-weight:600;
+  transition:background 0.15s;
+}
+.ctx-item:hover, .ctx-item:active { background:rgba(255,255,255,0.06); }
+.ctx-item.danger { color:var(--danger); }
+.ctx-emoji-row { display:flex; gap:4px; padding:8px 12px; flex-wrap:wrap; }
+.ctx-emoji { font-size:24px; cursor:pointer; padding:4px; border-radius:8px; transition:transform 0.1s; }
+.ctx-emoji:active { transform:scale(1.3); }
+
+/* ===== OVERLAY ===== */
+.overlay {
+  position:fixed; inset:0; z-index:900;
+  background:transparent;
+}
+
+/* ===== CALL SCREEN ===== */
+#callscreen {
+  position:fixed; inset:0; z-index:500;
+  background:#0a0a14;
+  display:none; flex-direction:column;
+  align-items:center; justify-content:space-between;
+  padding:60px 24px 60px;
+}
+#callscreen.active { display:flex; }
+.call-avatar { width:120px; height:120px; border-radius:50%; font-size:48px; display:flex; align-items:center; justify-content:center; box-shadow:0 0 0 20px rgba(108,99,255,0.1); margin-bottom:24px; }
+.call-name { font-size:28px; font-weight:800; }
+.call-status { color:var(--text2); font-size:16px; margin-top:8px; }
+.call-timer { color:var(--accent); font-size:18px; font-weight:700; margin-top:4px; }
+.call-actions { display:flex; gap:24px; align-items:center; }
+.call-btn {
+  width:64px; height:64px; border-radius:50%;
+  border:none; cursor:pointer; font-size:26px;
+  display:flex; align-items:center; justify-content:center;
+  transition:transform 0.2s;
+}
+.call-btn:active { transform:scale(0.9); }
+.call-btn.red { background:#ff4757; }
+.call-btn.green { background:#43e97b; }
+.call-btn.mute { background:var(--surface2); }
+.call-btn.speaker { background:var(--surface2); }
+/* Video call */
+.video-wrap { width:100%; border-radius:20px; overflow:hidden; background:#000; aspect-ratio:9/16; max-height:55vh; position:relative; }
+.video-wrap video { width:100%; height:100%; object-fit:cover; }
+.video-self { position:absolute; bottom:12px; right:12px; width:90px; border-radius:12px; overflow:hidden; }
+.video-self video { width:100%; display:block; }
+
+/* ===== NEW CHAT MODAL ===== */
+.modal {
+  position:fixed; inset:0; z-index:600;
+  background:rgba(0,0,0,0.7); backdrop-filter:blur(4px);
+  display:none; align-items:flex-end;
+}
+.modal.active { display:flex; }
+.modal-sheet {
+  width:100%; background:var(--surface); border-radius:24px 24px 0 0;
+  padding:20px; max-height:80vh; overflow-y:auto;
+  animation:slideUp 0.3s ease;
+}
+@keyframes slideUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
+.modal-handle { width:40px; height:4px; background:var(--surface2); border-radius:2px; margin:0 auto 20px; }
+.modal-title { font-size:18px; font-weight:800; margin-bottom:16px; }
+.user-item {
+  display:flex; align-items:center; gap:14px;
+  padding:12px; border-radius:14px; cursor:pointer;
+  transition:background 0.2s;
+}
+.user-item:active { background:var(--surface2); }
+
+/* ===== PROFILE SCREEN ===== */
+#profile { background:var(--bg); }
+.profile-hero {
+  display:flex; flex-direction:column; align-items:center;
+  padding:40px 24px 24px;
+  background:linear-gradient(180deg, rgba(108,99,255,0.1) 0%, transparent 100%);
+}
+.profile-avatar-wrap { position:relative; margin-bottom:16px; }
+.profile-avatar { width:100px; height:100px; border-radius:50%; font-size:40px; display:flex; align-items:center; justify-content:center; }
+.profile-edit-btn {
+  position:absolute; bottom:0; right:0;
+  width:32px; height:32px; background:var(--accent); border-radius:50%;
+  display:flex; align-items:center; justify-content:center; font-size:14px;
+  border:2px solid var(--bg); cursor:pointer;
+}
+.profile-name { font-size:22px; font-weight:800; }
+.profile-status { color:var(--text2); font-size:14px; margin-top:4px; }
+.profile-stats { display:flex; gap:0; width:100%; margin-top:24px; background:var(--surface); border-radius:16px; overflow:hidden; }
+.stat-item { flex:1; text-align:center; padding:16px 8px; border-right:1px solid rgba(255,255,255,0.04); }
+.stat-item:last-child { border-right:none; }
+.stat-num { font-size:20px; font-weight:800; color:var(--accent); }
+.stat-label { font-size:11px; color:var(--text2); margin-top:2px; }
+.settings-list { padding:16px; display:flex; flex-direction:column; gap:8px; }
+.settings-item {
+  display:flex; align-items:center; gap:14px;
+  padding:14px 16px; background:var(--surface);
+  border-radius:14px; cursor:pointer; transition:background 0.2s;
+}
+.settings-item:active { background:var(--surface2); }
+.settings-icon { width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px; }
+.settings-text { flex:1; }
+.settings-label { font-weight:700; font-size:14px; }
+.settings-sub { font-size:12px; color:var(--text2); margin-top:1px; }
+.settings-arrow { color:var(--text3); }
+
+/* ===== INSTALL BANNER ===== */
+.install-banner {
+  position:fixed; bottom:0; left:0; right:0; z-index:400;
+  background:linear-gradient(135deg, #6c63ff, #a855f7);
+  padding:16px 20px; display:none; align-items:center; gap:14px;
+  padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));
+}
+.install-banner.show { display:flex; }
+.install-text { flex:1; color:white; }
+.install-title { font-weight:800; font-size:15px; }
+.install-sub { font-size:12px; opacity:0.85; }
+.install-btn {
+  background:white; color:var(--accent); border:none;
+  padding:10px 18px; border-radius:20px; font-weight:800;
+  font-size:14px; cursor:pointer;
+}
+.install-close { color:white; opacity:0.7; cursor:pointer; font-size:20px; background:none; border:none; }
+
+/* ===== EMOJI PICKER ===== */
+.emoji-picker-modal {
+  position:fixed; bottom:0; left:0; right:0; z-index:800;
+  background:var(--surface); border-radius:24px 24px 0 0;
+  padding:16px; max-height:50vh; overflow-y:auto;
+  display:none; animation:slideUp 0.25s ease;
+  padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));
+}
+.emoji-picker-modal.active { display:block; }
+.emoji-grid { display:grid; grid-template-columns:repeat(8, 1fr); gap:4px; }
+.ep-emoji { font-size:28px; text-align:center; cursor:pointer; padding:6px; border-radius:8px; transition:transform 0.1s; }
+.ep-emoji:active { transform:scale(1.3); background:var(--surface2); }
+.ep-handle { width:40px; height:4px; background:var(--surface2); border-radius:2px; margin:0 auto 16px; }
+.ep-cats { display:flex; gap:8px; overflow-x:auto; margin-bottom:12px; padding-bottom:4px; }
+.ep-cat { padding:6px 14px; border-radius:20px; font-size:13px; cursor:pointer; white-space:nowrap; background:var(--bg2); color:var(--text2); }
+.ep-cat.active { background:var(--accent); color:white; }
+
+/* ===== FILE PREVIEW ===== */
+.file-preview {
+  display:none; align-items:center; gap:10px;
+  padding:10px 12px; background:var(--surface);
+  border-top:1px solid rgba(255,255,255,0.04);
+}
+.file-preview.active { display:flex; }
+.file-preview-info { flex:1; }
+.file-preview-name { font-size:13px; font-weight:700; }
+.file-preview-size { font-size:11px; color:var(--text2); }
+.file-preview-cancel { background:none; border:none; color:var(--danger); font-size:20px; cursor:pointer; }
+
+/* ===== TOAST ===== */
+.toast {
+  position:fixed; top:80px; left:50%; transform:translateX(-50%);
+  background:var(--surface2); color:var(--text);
+  padding:10px 20px; border-radius:20px; font-size:14px; font-weight:600;
+  z-index:9999; opacity:0; transition:opacity 0.3s;
+  white-space:nowrap; box-shadow:0 4px 20px rgba(0,0,0,0.4);
+}
+.toast.show { opacity:1; }
+
+/* ===== CONTACTS SCREEN ===== */
+#contacts { background:var(--bg); }
+.section-head { padding:16px 20px 8px; font-size:12px; font-weight:800; color:var(--text3); letter-spacing:1px; text-transform:uppercase; }
+
+/* ===== STORIES SCREEN ===== */
+.stories-row { display:flex; gap:12px; padding:12px 16px; overflow-x:auto; }
+.story-item { display:flex; flex-direction:column; align-items:center; gap:6px; cursor:pointer; flex-shrink:0; }
+.story-ring {
+  width:58px; height:58px; border-radius:50%;
+  background:linear-gradient(135deg, #fd79a8, #6c63ff, #00cec9);
+  padding:2px; display:flex; align-items:center; justify-content:center;
+}
+.story-ring .avatar { width:52px; height:52px; }
+.story-name { font-size:11px; color:var(--text2); font-weight:600; }
+.story-add-ring { background:var(--surface2); }
+
+/* Scrollbar */
+::-webkit-scrollbar { width:4px; height:4px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(--surface2); border-radius:2px; }
+
+/* Chat bg pattern */
+.messages { background-image: radial-gradient(circle, rgba(108,99,255,0.03) 1px, transparent 1px); background-size:24px 24px; }
+
+/* Swipe to reply */
+.msg-row.swiping { transition:transform 0.1s; }
+.reply-indicator { display:none; background:rgba(108,99,255,0.1); border-left:3px solid var(--accent); padding:6px 10px; border-radius:8px; margin-bottom:4px; font-size:12px; color:var(--text2); }
+.reply-indicator.active { display:block; }
+
+/* Seen status */
+.msg-seen { font-size:10px; color:var(--accent); }
+
+/* Shimmer loading */
+@keyframes shimmer { 0%{background-position:-200% 0} 100%{background-position:200% 0} }
+
+/* ===== RESPONSIVE ===== */
+@media (min-width:600px) {
+  .screen { max-width:400px; margin:0 auto; box-shadow:0 0 80px rgba(0,0,0,0.5); }
+}
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ===== SPLASH ===== -->
+<div class="screen active" id="splash">
+  <div class="splash-logo">💬</div>
+  <div class="splash-title">ChitChat</div>
+  <div class="splash-sub">কথা বলো, যুক্ত থাকো</div>
+  <button class="splash-btn" onclick="showAuth()">শুরু করো</button>
+</div>
+
+<!-- ===== AUTH ===== -->
+<div class="screen" id="auth">
+  <div class="auth-card">
+    <div class="auth-title">স্বাগতম 👋</div>
+    <div class="auth-sub">ChitChat-এ লগইন বা সাইনআপ করো</div>
+    <div class="auth-tabs">
+      <div class="auth-tab active" id="tab-login" onclick="switchTab('login')">লগইন</div>
+      <div class="auth-tab" id="tab-signup" onclick="switchTab('signup')">সাইনআপ</div>
+    </div>
+    <div id="login-form">
+      <div class="field"><label>ফোন / ইমেইল</label><input type="text" id="l-phone" placeholder="তোমার নম্বর বা ইমেইল"/></div>
+      <div class="field"><label>পাসওয়ার্ড</label><input type="password" id="l-pass" placeholder="পাসওয়ার্ড"/></div>
+      <button class="auth-action" onclick="doLogin()">লগইন করো</button>
+    </div>
+    <div id="signup-form" style="display:none">
+      <div class="field"><label>নাম</label><input type="text" id="s-name" placeholder="তোমার নাম"/></div>
+      <div class="field"><label>ফোন নম্বর</label><input type="tel" id="s-phone" placeholder="+880..."/></div>
+      <div class="field"><label>পাসওয়ার্ড</label><input type="password" id="s-pass" placeholder="পাসওয়ার্ড সেট করো"/></div>
+      <button class="auth-action" onclick="doSignup()">অ্যাকাউন্ট তৈরি করো</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CHATS LIST ===== -->
+<div class="screen" id="chatlist">
+  <div class="topbar">
+    <div class="topbar-title">💬 ChitChat</div>
+    <div class="topbar-actions">
+      <button class="icon-btn" onclick="openNewChat()">✏️</button>
+      <button class="icon-btn" onclick="goProfile()">👤</button>
+    </div>
+  </div>
+  <!-- Stories -->
+  <div class="stories-row" id="stories-row"></div>
+  <!-- Search -->
+  <div class="search-wrap">
+    <div class="search-box">
+      <span>🔍</span>
+      <input placeholder="খোঁজো..." id="search-input" oninput="filterChats(this.value)"/>
+    </div>
+  </div>
+  <div class="chat-list" id="chat-list"></div>
+  <div class="bottom-nav">
+    <div class="nav-item active" onclick="showTab('chats',this)">
+      <div class="nav-icon">💬</div><div class="nav-label">চ্যাট</div>
+    </div>
+    <div class="nav-item" onclick="showTab('contacts',this)">
+      <div class="nav-icon">👥</div><div class="nav-label">কন্টাক্ট</div>
+    </div>
+    <div class="nav-item" onclick="showTab('calls',this)">
+      <div class="nav-icon">📞</div><div class="nav-label">কল</div>
+    </div>
+    <div class="nav-item" onclick="goProfile()">
+      <div class="nav-icon">⚙️</div><div class="nav-label">সেটিং</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CHAT ===== -->
+<div class="screen" id="chat">
+  <div class="chat-topbar">
+    <button class="back-btn" onclick="goBack()">←</button>
+    <div class="avatar" id="chat-top-avatar" onclick="showContactInfo()"></div>
+    <div class="chat-topbar-info" onclick="showContactInfo()">
+      <div class="chat-topbar-name" id="chat-top-name">—</div>
+      <div class="chat-topbar-status" id="chat-top-status">অনলাইন</div>
+    </div>
+    <div class="chat-actions">
+      <button class="icon-btn" onclick="startCall('audio')" title="অডিও কল">📞</button>
+      <button class="icon-btn" onclick="startCall('video')" title="ভিডিও কল">📹</button>
+      <button class="icon-btn" id="more-btn" onclick="showChatMenu()">⋮</button>
+    </div>
+  </div>
+  <div class="messages" id="messages" onscroll="onMsgScroll()"></div>
+  <div class="file-preview" id="file-preview">
+    <span id="fp-icon" style="font-size:28px">📄</span>
+    <div class="file-preview-info">
+      <div class="file-preview-name" id="fp-name"></div>
+      <div class="file-preview-size" id="fp-size"></div>
+    </div>
+    <button class="file-preview-cancel" onclick="cancelFile()">✕</button>
+  </div>
+  <div class="input-area">
+    <button class="attach-btn" onclick="triggerFileInput()" title="ফাইল">📎</button>
+    <div class="msg-input-wrap" id="msg-input" contenteditable="true" placeholder="বার্তা লেখো..." 
+         oninput="onInput()" onkeydown="onKeyDown(event)"></div>
+    <button class="emoji-btn" onclick="openEmojiPicker()" title="ইমোজি">😊</button>
+    <button class="send-btn" id="send-btn" onclick="sendMessage()">➤</button>
+  </div>
+  <input type="file" id="file-input" style="display:none" accept="image/*,video/*,audio/*,.pdf,.doc,.docx" onchange="handleFile(this)"/>
+</div>
+
+<!-- ===== PROFILE ===== -->
+<div class="screen" id="profile">
+  <div class="topbar">
+    <button class="back-btn" onclick="goBack()" style="font-size:22px;background:none;border:none;color:var(--text);cursor:pointer">← প্রোফাইল</button>
+  </div>
+  <div style="flex:1;overflow-y:auto">
+    <div class="profile-hero">
+      <div class="profile-avatar-wrap">
+        <div class="profile-avatar" id="my-avatar" style="background:linear-gradient(135deg,#6c63ff,#a855f7)"></div>
+        <div class="profile-edit-btn" onclick="editAvatar()">✏️</div>
+      </div>
+      <div class="profile-name" id="my-name"></div>
+      <div class="profile-status" id="my-status">🟢 অনলাইন</div>
+      <div class="profile-stats">
+        <div class="stat-item"><div class="stat-num" id="stat-msgs">0</div><div class="stat-label">বার্তা</div></div>
+        <div class="stat-item"><div class="stat-num" id="stat-calls">0</div><div class="stat-label">কল</div></div>
+        <div class="stat-item"><div class="stat-num" id="stat-friends">0</div><div class="stat-label">বন্ধু</div></div>
+      </div>
+    </div>
+    <div class="settings-list">
+      <div class="settings-item" onclick="editProfile()">
+        <div class="settings-icon" style="background:rgba(108,99,255,0.15)">✏️</div>
+        <div class="settings-text"><div class="settings-label">প্রোফাইল এডিট করো</div><div class="settings-sub">নাম, বায়ো, ছবি</div></div>
+        <div class="settings-arrow">›</div>
+      </div>
+      <div class="settings-item" onclick="toggleNotif()">
+        <div class="settings-icon" style="background:rgba(255,101,132,0.15)">🔔</div>
+        <div class="settings-text"><div class="settings-label">নোটিফিকেশন</div><div class="settings-sub" id="notif-status">চালু</div></div>
+        <div class="settings-arrow">›</div>
+      </div>
+      <div class="settings-item" onclick="toggleDark()">
+        <div class="settings-icon" style="background:rgba(67,233,123,0.15)">🌙</div>
+        <div class="settings-text"><div class="settings-label">থিম</div><div class="settings-sub">ডার্ক মোড</div></div>
+        <div class="settings-arrow">›</div>
+      </div>
+      <div class="settings-item" onclick="clearChats()">
+        <div class="settings-icon" style="background:rgba(255,71,87,0.15)">🗑️</div>
+        <div class="settings-text"><div class="settings-label">চ্যাট মুছো</div><div class="settings-sub">সব বার্তা ডিলিট করো</div></div>
+        <div class="settings-arrow">›</div>
+      </div>
+      <div class="settings-item" onclick="doLogout()">
+        <div class="settings-icon" style="background:rgba(255,71,87,0.15)">🚪</div>
+        <div class="settings-text"><div class="settings-label">লগআউট</div></div>
+        <div class="settings-arrow">›</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CALL SCREEN ===== -->
+<div id="callscreen">
+  <div style="text-align:center">
+    <div class="call-avatar" id="call-avatar"></div>
+    <div class="call-name" id="call-name"></div>
+    <div class="call-status" id="call-status">কানেক্ট হচ্ছে...</div>
+    <div class="call-timer" id="call-timer" style="display:none">00:00</div>
+  </div>
+  <div id="video-wrap" class="video-wrap" style="display:none">
+    <video id="remote-video" autoplay playsinline></video>
+    <div class="video-self"><video id="local-video" autoplay playsinline muted></video></div>
+  </div>
+  <div class="call-actions">
+    <button class="call-btn mute" id="mute-btn" onclick="toggleMute()">🎙️</button>
+    <button class="call-btn red" onclick="endCall()">📵</button>
+    <button class="call-btn speaker" id="spk-btn" onclick="toggleSpeaker()">🔊</button>
+    <button class="call-btn mute" id="cam-btn" onclick="toggleCamera()" style="display:none">📷</button>
+  </div>
+</div>
+
+<!-- ===== NEW CHAT MODAL ===== -->
+<div class="modal" id="new-chat-modal" onclick="closeModal('new-chat-modal')">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title">নতুন চ্যাট</div>
+    <div id="contacts-list-modal"></div>
+  </div>
+</div>
+
+<!-- ===== EMOJI PICKER ===== -->
+<div class="emoji-picker-modal" id="emoji-picker">
+  <div class="ep-handle"></div>
+  <div class="ep-cats" id="ep-cats"></div>
+  <div class="emoji-grid" id="emoji-grid"></div>
+</div>
+<div class="overlay" id="emoji-overlay" onclick="closeEmojiPicker()" style="display:none"></div>
+
+<!-- ===== CONTEXT MENU ===== -->
+<div class="overlay" id="ctx-overlay" onclick="closeCtxMenu()" style="display:none"></div>
+<div class="ctx-menu" id="ctx-menu" style="display:none"></div>
+
+<!-- ===== INSTALL BANNER ===== -->
+<div class="install-banner" id="install-banner">
+  <div style="font-size:28px">📱</div>
+  <div class="install-text">
+    <div class="install-title">ফোনে ইনস্টল করো!</div>
+    <div class="install-sub">অ্যাপ হিসেবে ব্যবহার করো, কোনো ব্রাউজার দরকার নেই</div>
+  </div>
+  <button class="install-btn" id="install-btn" onclick="doInstall()">ইনস্টল</button>
+  <button class="install-close" onclick="document.getElementById('install-banner').classList.remove('show')">✕</button>
+</div>
+
+<script>
+// ==================== APP STATE ====================
+let state = {
+  user: null,
+  currentChat: null,
+  messages: {},
+  contacts: [],
+  callTimer: null,
+  callSeconds: 0,
+  pendingFile: null,
+  isMuted: false,
+  isSpeaker: true,
+  isCameraOff: false,
+  localStream: null,
+  installPrompt: null,
+  totalMsgs: 0,
+  totalCalls: 0,
+  typingTimeout: null,
+  replyTo: null,
+};
+
+// ==================== CONTACTS DATA ====================
+const defaultContacts = [
+  { id:'c1', name:'রাহেলা বেগম', avatar:'👩', color:'#fd79a8', online:true, phone:'+8801711000001', bio:'হ্যালো! আমি ChitChat ব্যবহার করছি 😊' },
+  { id:'c2', name:'করিম সাহেব', avatar:'👨', color:'#00b894', online:true, phone:'+8801711000002', bio:'জীবনটা সুন্দর 🌟' },
+  { id:'c3', name:'সুমাইয়া', avatar:'👧', color:'#fdcb6e', online:false, phone:'+8801711000003', bio:'ভালো থেকো সবাই' },
+  { id:'c4', name:'আরিফ ভাই', avatar:'🧑', color:'#6c5ce7', online:true, phone:'+8801711000004', bio:'Tech lover 🔥' },
+  { id:'c5', name:'নুসরাত', avatar:'👩‍💼', color:'#e17055', online:false, phone:'+8801711000005', bio:'Busy bee 🐝' },
+  { id:'c6', name:'রাফি', avatar:'👦', color:'#74b9ff', online:true, phone:'+8801711000006', bio:'Photography 📸' },
+  { id:'c7', name:'পারভীন আপু', avatar:'👩‍🦱', color:'#ff7675', online:false, phone:'+8801711000007', bio:'সুন্দর একটা দিন কাটুক' },
+  { id:'c8', name:'টিম ChitChat', avatar:'🤖', color:'#6c63ff', online:true, phone:'support', bio:'আমরা সবসময় তোমার পাশে 💬', isBot:true },
+];
+
+const autoReplies = [
+  'হ্যাঁ, বলো! 😊','এইটা দারুণ!','সত্যিই? আমাকে আরো বলো 🤔','হাহাহা 😂 একদম ঠিক বলেছো!','আরে বাহ! কী সুন্দর!','বুঝলাম, কিন্তু...','দেরি হয়ে গেছে, কাল কথা বলি? 😴','ওকে ওকে! সমস্যা নেই 👍','ভালো লাগলো শুনে!','আচ্ছা, ঠিক আছে!','😍 এইটা দেখে মন ভালো হয়ে গেল!','কী বলবো বুঝতে পারছি না... 🤣','সহমত! একদম একমত আমি।','আরে এই কথাটাই বলতে চাইছিলাম!','❤️ ভালো থেকো সবসময়',
+];
+
+const emojiData = {
+  'হাসি 😄':['😀','😃','😄','😁','😆','🤣','😂','😊','😇','🙂','😉','😌','😍','🥰','😘','😗','😙','😚','😋','😛','😜','🤪','😝','🤑','🤗','🤭','🤫','🤔','🤐','😐','😑','😶','😏','😒','🙄','😬','🤥','😌','😔','😪'],
+  'হাত ✋':['👋','🤚','🖐️','✋','🖖','👌','🤌','🤏','✌️','🤞','🫰','🤟','🤘','🤙','👈','👉','👆','🖕','👇','☝️','👍','👎','✊','👊','🤛','🤜','👏','🙌','🫶','👐','🤲','🤝','🙏'],
+  'হৃদয় ❤️':['❤️','🧡','💛','💚','💙','💜','🖤','🤍','🤎','💔','❤️‍🔥','❤️‍🩹','💕','💞','💓','💗','💖','💝','💟','☮️','✝️','☯️','💫','⭐','🌟','✨','💥','🔥','🌈'],
+  'খাবার 🍔':['🍕','🍔','🍟','🌭','🍿','🧂','🥓','🥚','🍳','🧇','🥞','🧈','🍞','🥐','🥖','🫓','🥨','🥯','🧀','🫕','🍗','🍖','🦴','🥩','🍱','🍘','🍙','🍚','🍛','🍜','🍝','🍠','🍢','🍣','🍤','🍥','🥮','🍡','🥟','🥠','🥡'],
+  'প্রকৃতি 🌿':['🌱','🌿','☘️','🍀','🎋','🎍','🌾','🌵','🌲','🌳','🌴','🌸','🌺','🌻','🌹','🥀','🌷','🪷','💐','🍄','🌰','🦔','🐝','🦋','🐛','🦗','🪲','🌍','🌎','🌏','🌕','🌙','⭐','☀️','🌤️','⛅','🌧️','⚡','🌈'],
+};
+
+// ==================== INIT ====================
+window.onload = () => {
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  }
+  const saved = localStorage.getItem('cc_user');
+  if (saved) {
+    state.user = JSON.parse(saved);
+    initApp();
+    showScreen('chatlist');
+  }
+  // Install prompt
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    state.installPrompt = e;
+    setTimeout(() => document.getElementById('install-banner').classList.add('show'), 3000);
+  });
+  buildEmojiPicker();
+};
+
+// ==================== AUTH ====================
+function showAuth() { showScreen('auth'); }
+
+function switchTab(t) {
+  document.getElementById('tab-login').classList.toggle('active', t==='login');
+  document.getElementById('tab-signup').classList.toggle('active', t==='signup');
+  document.getElementById('login-form').style.display = t==='login'?'block':'none';
+  document.getElementById('signup-form').style.display = t==='signup'?'block':'none';
+}
+
+function doLogin() {
+  const phone = document.getElementById('l-phone').value.trim();
+  const pass = document.getElementById('l-pass').value.trim();
+  if (!phone || !pass) return toast('সব তথ্য পূরণ করো');
+  const users = JSON.parse(localStorage.getItem('cc_users')||'[]');
+  const found = users.find(u => u.phone===phone && u.pass===pass);
+  if (!found) return toast('ভুল তথ্য! আবার চেষ্টা করো');
+  state.user = found;
+  localStorage.setItem('cc_user', JSON.stringify(state.user));
+  initApp(); showScreen('chatlist'); toast('স্বাগতম ফিরে! 👋');
+}
+
+function doSignup() {
+  const name = document.getElementById('s-name').value.trim();
+  const phone = document.getElementById('s-phone').value.trim();
+  const pass = document.getElementById('s-pass').value.trim();
+  if (!name||!phone||!pass) return toast('সব তথ্য পূরণ করো');
+  if (pass.length < 4) return toast('পাসওয়ার্ড কমপক্ষে ৪ অক্ষর হতে হবে');
+  const users = JSON.parse(localStorage.getItem('cc_users')||'[]');
+  if (users.find(u=>u.phone===phone)) return toast('এই নম্বরে আগেই একাউন্ট আছে');
+  const avatarColors = ['#6c63ff','#fd79a8','#00b894','#fdcb6e','#e17055','#74b9ff'];
+  const user = { id:'u'+Date.now(), name, phone, pass, avatar:'👤', color: avatarColors[Math.floor(Math.random()*avatarColors.length)], bio:'হ্যালো! আমি ChitChat ব্যবহার করছি 😊' };
+  users.push(user);
+  localStorage.setItem('cc_users', JSON.stringify(users));
+  state.user = user;
+  localStorage.setItem('cc_user', JSON.stringify(state.user));
+  initApp(); showScreen('chatlist'); toast('অ্যাকাউন্ট তৈরি হয়েছে! 🎉');
+}
+
+function doLogout() {
+  if (!confirm('লগআউট করবে?')) return;
+  state.user = null; state.currentChat = null;
+  localStorage.removeItem('cc_user');
+  showScreen('auth'); toast('লগআউট হয়েছে');
+}
+
+// ==================== APP INIT ====================
+function initApp() {
+  state.contacts = [...defaultContacts];
+  loadMessages();
+  renderChatList();
+  renderStories();
+  renderProfile();
+  renderContactsModal();
+  // Welcome message from bot
+  const botId = 'c8';
+  if (!state.messages[botId] || state.messages[botId].length === 0) {
+    state.messages[botId] = [];
+    addMessageToConversation(botId, {
+      id:'m_welcome', from:'c8', text:`স্বাগতম ${state.user.name}! আমি ChitChat-এর সাপোর্ট বট। তোমার যেকোনো বার্তায় আমি সাড়া দেবো। মজা করো! 🚀`, time:now(), reactions:{}, deleted:false
+    });
+    saveMessages();
+  }
+}
+
+function loadMessages() {
+  const saved = localStorage.getItem(`cc_msgs_${state.user?.id}`);
+  state.messages = saved ? JSON.parse(saved) : {};
+}
+
+function saveMessages() {
+  if (state.user) localStorage.setItem(`cc_msgs_${state.user.id}`, JSON.stringify(state.messages));
+}
+
+// ==================== SCREENS ====================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+let screenStack = [];
+function navigate(to) { screenStack.push(getCurrentScreen()); showScreen(to); }
+function goBack() {
+  const prev = screenStack.pop() || 'chatlist';
+  showScreen(prev);
+  if (prev === 'chatlist') { renderChatList(); renderStories(); }
+}
+function getCurrentScreen() {
+  const s = document.querySelector('.screen.active');
+  return s ? s.id : 'chatlist';
+}
+function goProfile() { navigate('profile'); renderProfile(); }
+
+// ==================== RENDER CHAT LIST ====================
+function renderChatList() {
+  const list = document.getElementById('chat-list');
+  list.innerHTML = '';
+  state.contacts.forEach(c => {
+    const msgs = state.messages[c.id] || [];
+    const last = msgs.filter(m=>!m.deleted).slice(-1)[0];
+    const unread = msgs.filter(m=>!m.deleted && m.from===c.id && !m.read).length;
+    const div = document.createElement('div');
+    div.className = 'chat-item' + (unread?'  unread':'');
+    div.innerHTML = `
+      <div class="avatar ${c.online?'av-online':''}" style="background:${c.color||'#6c63ff'};font-size:26px">${c.avatar||'👤'}</div>
+      <div class="chat-info">
+        <div class="chat-name">${c.name}</div>
+        <div class="chat-preview">${getPreview(last)}</div>
+      </div>
+      <div class="chat-meta">
+        <div class="chat-time">${last?formatTime(last.time):''}</div>
+        ${unread?`<div class="badge">${unread}</div>`:''}
+      </div>`;
+    div.onclick = () => openChat(c);
+    list.appendChild(div);
+  });
+}
+
+function getPreview(msg) {
+  if (!msg) return 'চ্যাট শুরু করো';
+  if (msg.deleted) return '🚫 মুছে ফেলা হয়েছে';
+  if (msg.file) return '📎 ' + (msg.file.name||'ফাইল');
+  if (msg.image) return '🖼️ ছবি';
+  if (msg.callType) return (msg.callType==='video'?'📹':'📞') + ' কল';
+  return msg.text || '';
+}
+
+function filterChats(q) {
+  document.querySelectorAll('.chat-item').forEach((el,i) => {
+    el.style.display = state.contacts[i].name.includes(q) ? 'flex' : 'none';
+  });
+}
+
+// ==================== STORIES ====================
+function renderStories() {
+  const row = document.getElementById('stories-row');
+  row.innerHTML = `
+    <div class="story-item" onclick="addMyStory()">
+      <div class="story-ring story-add-ring"><div class="avatar" style="background:var(--surface2);width:52px;height:52px;font-size:22px">+</div></div>
+      <div class="story-name">তোমার</div>
+    </div>`;
+  state.contacts.filter(c=>c.online).forEach(c => {
+    const div = document.createElement('div');
+    div.className = 'story-item';
+    div.innerHTML = `<div class="story-ring"><div class="avatar" style="background:${c.color};width:52px;height:52px;font-size:22px">${c.avatar}</div></div><div class="story-name">${c.name.split(' ')[0]}</div>`;
+    div.onclick = () => toast(`${c.name}-এর স্টোরি 📸`);
+    row.appendChild(div);
+  });
+}
+
+function addMyStory() { toast('স্টোরি ফিচার শীঘ্রই আসছে! 🎬'); }
+
+// ==================== OPEN CHAT ====================
+function openChat(contact) {
+  state.currentChat = contact;
+  // Mark as read
+  if (state.messages[contact.id]) {
+    state.messages[contact.id].forEach(m => m.read = true);
+    saveMessages();
+  }
+  document.getElementById('chat-top-name').textContent = contact.name;
+  document.getElementById('chat-top-status').textContent = contact.online ? '🟢 অনলাইন' : '⚫ অফলাইন';
+  const av = document.getElementById('chat-top-avatar');
+  av.textContent = contact.avatar || '👤';
+  av.style.background = contact.color || '#6c63ff';
+  av.style.fontSize = '26px';
+  navigate('chat');
+  renderMessages();
+  setTimeout(() => scrollToBottom(), 100);
+  // Simulate typing after a bit
+  if (contact.online && !contact.isBot) {
+    setTimeout(() => showTyping(), Math.random()*4000+2000);
+  }
+}
+
+// ==================== MESSAGES ====================
+function renderMessages() {
+  const c = state.currentChat;
+  const msgs = state.messages[c.id] || [];
+  const el = document.getElementById('messages');
+  el.innerHTML = '';
+  if (msgs.length === 0) {
+    el.innerHTML = `<div style="text-align:center;color:var(--text3);margin-top:40px;font-size:14px">👋 হ্যালো বলো ${c.name}-কে!</div>`;
+    return;
+  }
+  let lastDate = '';
+  msgs.forEach(msg => {
+    const msgDate = new Date(msg.time).toDateString();
+    if (msgDate !== lastDate) {
+      lastDate = msgDate;
+      const sep = document.createElement('div');
+      sep.style.cssText = 'text-align:center;color:var(--text3);font-size:11px;margin:12px 0;';
+      sep.textContent = formatDate(msg.time);
+      el.appendChild(sep);
+    }
+    el.appendChild(buildMessageEl(msg));
+  });
+}
+
+function buildMessageEl(msg) {
+  const c = state.currentChat;
+  const isOut = msg.from === state.user.id;
+  const row = document.createElement('div');
+  row.className = 'msg-row ' + (isOut ? 'out' : 'in');
+  row.dataset.msgId = msg.id;
+
+  let bubbleContent = '';
+  if (msg.deleted) {
+    bubbleContent = `<div class="msg-bubble deleted">🚫 মুছে ফেলা হয়েছে</div>`;
+  } else if (msg.image) {
+    bubbleContent = `<div class="msg-bubble" style="padding:4px;background:transparent"><img src="${msg.image}" class="msg-img" onclick="viewImage('${msg.image}')"/></div>`;
+  } else if (msg.file) {
+    bubbleContent = `<div class="msg-bubble"><div class="msg-file"><span style="font-size:24px">${fileIcon(msg.file.type)}</span><div><div style="font-size:13px;font-weight:700">${msg.file.name}</div><div style="font-size:11px;color:var(--text2)">${msg.file.size}</div></div></div></div>`;
+  } else if (msg.callType) {
+    const icon = msg.callType==='video'?'📹':'📞';
+    bubbleContent = `<div class="msg-bubble"><div class="${msg.callType==='video'?'msg-video-call':'msg-audio-call'}">${icon} ${msg.callType==='video'?'ভিডিও':'অডিও'} কল • ${msg.callDuration||'মিস হয়েছে'}</div></div>`;
+  } else {
+    let replyHtml = '';
+    if (msg.replyTo) {
+      const replied = (state.messages[c.id]||[]).find(m=>m.id===msg.replyTo);
+      if (replied) replyHtml = `<div style="border-left:3px solid var(--accent);padding:4px 8px;margin-bottom:4px;border-radius:4px;font-size:12px;opacity:0.7">${replied.text||'미디어'}</div>`;
+    }
+    bubbleContent = `<div class="msg-bubble">${replyHtml}${escapeHtml(msg.text)}</div>`;
+  }
+
+  const reactions = Object.entries(msg.reactions||{});
+  const reactionHtml = reactions.length ? `<div class="msg-reactions">${reactions.map(([e,u])=>`<div class="reaction-badge${u.includes(state.user.id)?' mine':''}" onclick="toggleReaction('${msg.id}','${e}')">${e} ${u.length}</div>`).join('')}</div>` : '';
+  const seenHtml = isOut ? `<span class="msg-seen">${msg.read?'✓✓':'✓'}</span>` : '';
+
+  row.innerHTML = `
+    ${!isOut?`<div class="msg-avatar" style="background:${c.color||'#6c63ff'}">${c.avatar||'👤'}</div>`:''}
+    <div class="msg-bubble-wrap">
+      ${bubbleContent}
+      ${reactionHtml}
+      <div class="msg-time">${formatTime(msg.time)} ${seenHtml}</div>
+    </div>`;
+
+  if (!msg.deleted) {
+    row.addEventListener('contextmenu', e => { e.preventDefault(); showMsgMenu(msg, e.clientX, e.clientY); });
+    row.addEventListener('touchstart', e => { handleTouchStart(e, msg); }, {passive:true});
+    row.addEventListener('touchend', handleTouchEnd, {passive:true});
+  }
+  return row;
+}
+
+let touchTimer = null;
+function handleTouchStart(e, msg) {
+  touchTimer = setTimeout(() => showMsgMenu(msg, e.touches[0].clientX, e.touches[0].clientY), 600);
+}
+function handleTouchEnd() { clearTimeout(touchTimer); }
+
+function showMsgMenu(msg, x, y) {
+  const isOut = msg.from === state.user.id;
+  closeCtxMenu();
+  const menu = document.getElementById('ctx-menu');
+  menu.style.display = 'block';
+  const vw = window.innerWidth, vh = window.innerHeight;
+  menu.style.left = Math.min(x, vw-200) + 'px';
+  menu.style.top = Math.min(y, vh-280) + 'px';
+  document.getElementById('ctx-overlay').style.display = 'block';
+
+  const emojiRow = ['❤️','😂','😮','😢','😡','👍'].map(e=>`<span class="ctx-emoji" onclick="toggleReaction('${msg.id}','${e}')">${e}</span>`).join('');
+  menu.innerHTML = `
+    <div class="ctx-emoji-row">${emojiRow}</div>
+    <div class="ctx-item" onclick="replyTo('${msg.id}')">↩️ রিপ্লাই</div>
+    <div class="ctx-item" onclick="copyMsg('${msg.id}')">📋 কপি</div>
+    <div class="ctx-item" onclick="forwardMsg('${msg.id}')">➤ ফরোয়ার্ড</div>
+    ${isOut?`<div class="ctx-item danger" onclick="deleteMsg('${msg.id}')">🗑️ ডিলিট করো</div>`:''}
+    <div class="ctx-item" onclick="pinMsg('${msg.id}')">📌 পিন করো</div>`;
+}
+
+function closeCtxMenu() {
+  document.getElementById('ctx-menu').style.display = 'none';
+  document.getElementById('ctx-overlay').style.display = 'none';
+}
+
+function toggleReaction(msgId, emoji) {
+  closeCtxMenu();
+  const c = state.currentChat;
+  const msg = (state.messages[c.id]||[]).find(m=>m.id===msgId);
+  if (!msg) return;
+  if (!msg.reactions) msg.reactions = {};
+  if (!msg.reactions[emoji]) msg.reactions[emoji] = [];
+  const idx = msg.reactions[emoji].indexOf(state.user.id);
+  if (idx>=0) msg.reactions[emoji].splice(idx,1);
+  else msg.reactions[emoji].push(state.user.id);
+  if (!msg.reactions[emoji].length) delete msg.reactions[emoji];
+  saveMessages();
+  renderMessages();
+  scrollToBottom();
+}
+
+function deleteMsg(msgId) {
+  closeCtxMenu();
+  if (!confirm('এই বার্তা মুছে ফেলবে?')) return;
+  const c = state.currentChat;
+  const msg = (state.messages[c.id]||[]).find(m=>m.id===msgId);
+  if (msg) { msg.deleted = true; saveMessages(); renderMessages(); toast('বার্তা মুছে ফেলা হয়েছে'); }
+}
+
+function copyMsg(msgId) {
+  closeCtxMenu();
+  const c = state.currentChat;
+  const msg = (state.messages[c.id]||[]).find(m=>m.id===msgId);
+  if (msg && msg.text) navigator.clipboard?.writeText(msg.text).then(()=>toast('কপি হয়েছে! 📋')).catch(()=>toast('কপি করা গেলো না'));
+  else toast('কপি করার মতো টেক্সট নেই');
+}
+
+function forwardMsg(msgId) {
+  closeCtxMenu();
+  toast('ফরোয়ার্ড ফিচার শীঘ্রই আসছে! 🚀');
+}
+
+function pinMsg(msgId) {
+  closeCtxMenu();
+  toast('📌 বার্তা পিন করা হয়েছে!');
+}
+
+function replyTo(msgId) {
+  closeCtxMenu();
+  const c = state.currentChat;
+  const msg = (state.messages[c.id]||[]).find(m=>m.id===msgId);
+  if (!msg) return;
+  state.replyTo = msgId;
+  toast('↩️ রিপ্লাই মোড চালু');
+  document.getElementById('msg-input').focus();
+}
+
+// ==================== SEND MESSAGE ====================
+function sendMessage() {
+  const input = document.getElementById('msg-input');
+  const text = input.innerText.trim();
+  if (!text && !state.pendingFile) return;
+  const c = state.currentChat;
+  if (!state.messages[c.id]) state.messages[c.id] = [];
+
+  let msg;
+  if (state.pendingFile) {
+    msg = { id:'m'+Date.now(), from:state.user.id, time:now(), reactions:{}, deleted:false, replyTo:state.replyTo, read:false };
+    if (state.pendingFile.isImage) msg.image = state.pendingFile.data;
+    else msg.file = { name:state.pendingFile.name, size:state.pendingFile.size, type:state.pendingFile.type };
+    cancelFile();
+  } else {
+    msg = { id:'m'+Date.now(), from:state.user.id, text, time:now(), reactions:{}, deleted:false, replyTo:state.replyTo, read:false };
+  }
+  state.replyTo = null;
+  state.messages[c.id].push(msg);
+  state.totalMsgs++;
+  saveMessages();
+  input.innerText = '';
+  renderMessages();
+  scrollToBottom();
+  updateProfile();
+  // Auto reply
+  if (c.online) {
+    setTimeout(() => {
+      const reply = { id:'m'+Date.now(), from:c.id, text:autoReplies[Math.floor(Math.random()*autoReplies.length)], time:now(), reactions:{}, deleted:false, read:false };
+      state.messages[c.id].push(reply);
+      saveMessages();
+      renderMessages();
+      scrollToBottom();
+    }, 1000 + Math.random()*2000);
+  }
+}
+
+function addMessageToConversation(contactId, msg) {
+  if (!state.messages[contactId]) state.messages[contactId] = [];
+  state.messages[contactId].push(msg);
+}
+
+function onInput() {
+  const input = document.getElementById('msg-input');
+  const hasContent = input.innerText.trim().length > 0 || state.pendingFile;
+}
+
+function onKeyDown(e) {
+  if (e.key==='Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+function showTyping() {
+  if (!document.getElementById('chat').classList.contains('active')) return;
+  const el = document.getElementById('messages');
+  const typing = document.createElement('div');
+  typing.className = 'typing-row';
+  typing.id = 'typing-indicator';
+  const c = state.currentChat;
+  typing.innerHTML = `<div class="msg-avatar" style="background:${c.color}">${c.avatar}</div><div class="typing-bubble"><div class="typing-dots"><span></span><span></span><span></span></div></div>`;
+  el.appendChild(typing);
+  scrollToBottom();
+  setTimeout(() => { const t = document.getElementById('typing-indicator'); if(t) t.remove(); }, 2500);
+}
+
+// ==================== FILE HANDLING ====================
+function triggerFileInput() { document.getElementById('file-input').click(); }
+
+function handleFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+  input.value = '';
+  const isImage = file.type.startsWith('image/');
+  const sizeStr = formatFileSize(file.size);
+  if (file.size > 10*1024*1024) return toast('ফাইল সাইজ ১০MB-এর বেশি!');
+  if (isImage) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      state.pendingFile = { isImage:true, data:e.target.result, name:file.name, size:sizeStr, type:file.type };
+      document.getElementById('fp-icon').textContent = '🖼️';
+      document.getElementById('fp-name').textContent = file.name;
+      document.getElementById('fp-size').textContent = sizeStr;
+      document.getElementById('file-preview').classList.add('active');
+    };
+    reader.readAsDataURL(file);
+  } else {
+    state.pendingFile = { isImage:false, name:file.name, size:sizeStr, type:file.type };
+    document.getElementById('fp-icon').textContent = fileIcon(file.type);
+    document.getElementById('fp-name').textContent = file.name;
+    document.getElementById('fp-size').textContent = sizeStr;
+    document.getElementById('file-preview').classList.add('active');
+  }
+}
+
+function cancelFile() {
+  state.pendingFile = null;
+  document.getElementById('file-preview').classList.remove('active');
+}
+
+function fileIcon(type) {
+  if (!type) return '📄';
+  if (type.includes('pdf')) return '📕';
+  if (type.includes('word')||type.includes('document')) return '📝';
+  if (type.includes('audio')) return '🎵';
+  if (type.includes('video')) return '🎥';
+  if (type.includes('zip')||type.includes('rar')) return '📦';
+  return '📄';
+}
+
+function formatFileSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024*1024) return (bytes/1024).toFixed(1) + ' KB';
+  return (bytes/1024/1024).toFixed(1) + ' MB';
+}
+
+function viewImage(src) {
+  const overlay = document.createElement('div');
+  overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.95);display:flex;align-items:center;justify-content:center;';
+  overlay.innerHTML = `<img src="${src}" style="max-width:100%;max-height:100%;border-radius:8px;"/><button onclick="this.parentElement.remove()" style="position:absolute;top:20px;right:20px;background:rgba(255,255,255,0.2);border:none;color:white;width:40px;height:40px;border-radius:50%;font-size:20px;cursor:pointer">✕</button>`;
+  document.body.appendChild(overlay);
+}
+
+// ==================== CALLS ====================
+function startCall(type) {
+  const c = state.currentChat;
+  const callEl = document.getElementById('callscreen');
+  callEl.classList.add('active');
+  const av = document.getElementById('call-avatar');
+  av.textContent = c.avatar || '👤';
+  av.style.background = c.color || '#6c63ff';
+  document.getElementById('call-name').textContent = c.name;
+  document.getElementById('call-status').textContent = 'কানেক্ট হচ্ছে...';
+  document.getElementById('call-timer').style.display = 'none';
+  const camBtn = document.getElementById('cam-btn');
+  camBtn.style.display = type==='video' ? 'flex' : 'none';
+  const videoWrap = document.getElementById('video-wrap');
+  videoWrap.style.display = 'none';
+
+  if (type === 'video') {
+    navigator.mediaDevices?.getUserMedia({video:true,audio:true}).then(stream => {
+      state.localStream = stream;
+      document.getElementById('local-video').srcObject = stream;
+      videoWrap.style.display = 'block';
+    }).catch(()=>{ toast('ক্যামেরা অ্যাক্সেস পাওয়া গেলো না'); });
+  } else {
+    navigator.mediaDevices?.getUserMedia({audio:true}).then(stream => {
+      state.localStream = stream;
+    }).catch(()=>{ toast('মাইক অ্যাক্সেস পাওয়া গেলো না'); });
+  }
+
+  // Simulate connecting
+  setTimeout(() => {
+    document.getElementById('call-status').textContent = c.online ? 'কথা বলছো...' : 'উত্তর নেই';
+    if (c.online) {
+      document.getElementById('call-timer').style.display = 'block';
+      state.callSeconds = 0;
+      state.callTimer = setInterval(() => {
+        state.callSeconds++;
+        document.getElementById('call-timer').textContent = formatDuration(state.callSeconds);
+      }, 1000);
+    }
+  }, 2000);
+
+  // Add call log
+  const callMsg = { id:'m'+Date.now(), from:state.user.id, callType:type, time:now(), reactions:{}, deleted:false, read:false };
+  if (!state.messages[c.id]) state.messages[c.id] = [];
+  state.messages[c.id].push(callMsg);
+  state.totalCalls++;
+  saveMessages();
+}
+
+function endCall() {
+  if (state.callTimer) { clearInterval(state.callTimer); state.callTimer = null; }
+  if (state.localStream) { state.localStream.getTracks().forEach(t=>t.stop()); state.localStream = null; }
+  const secs = state.callSeconds;
+  document.getElementById('callscreen').classList.remove('active');
+  // Update call log
+  const c = state.currentChat;
+  if (c) {
+    const last = (state.messages[c.id]||[]).slice(-1)[0];
+    if (last && last.callType) last.callDuration = secs ? formatDuration(secs) : 'মিস হয়েছে';
+    saveMessages();
+    renderMessages();
+  }
+  state.callSeconds = 0;
+  updateProfile();
+  toast(secs ? `কল শেষ • ${formatDuration(secs)}` : 'কল শেষ');
+}
+
+function toggleMute() {
+  state.isMuted = !state.isMuted;
+  if (state.localStream) state.localStream.getAudioTracks().forEach(t=>t.enabled=!state.isMuted);
+  document.getElementById('mute-btn').textContent = state.isMuted ? '🔇' : '🎙️';
+}
+
+function toggleSpeaker() {
+  state.isSpeaker = !state.isSpeaker;
+  document.getElementById('spk-btn').textContent = state.isSpeaker ? '🔊' : '🔈';
+  toast(state.isSpeaker ? 'স্পিকার চালু' : 'স্পিকার বন্ধ');
+}
+
+function toggleCamera() {
+  state.isCameraOff = !state.isCameraOff;
+  if (state.localStream) state.localStream.getVideoTracks().forEach(t=>t.enabled=!state.isCameraOff);
+  document.getElementById('cam-btn').textContent = state.isCameraOff ? '📵' : '📷';
+}
+
+// ==================== NEW CHAT ====================
+function openNewChat() {
+  document.getElementById('new-chat-modal').classList.add('active');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('active');
+}
+
+function renderContactsModal() {
+  const list = document.getElementById('contacts-list-modal');
+  list.innerHTML = '';
+  state.contacts.forEach(c => {
+    const div = document.createElement('div');
+    div.className = 'user-item';
+    div.innerHTML = `<div class="avatar" style="background:${c.color};font-size:22px">${c.avatar}</div><div><div style="font-weight:700">${c.name}</div><div style="font-size:12px;color:var(--text2)">${c.online?'🟢 অনলাইন':'⚫ অফলাইন'}</div></div>`;
+    div.onclick = () => { closeModal('new-chat-modal'); openChat(c); };
+    list.appendChild(div);
+  });
+}
+
+// ==================== EMOJI PICKER ====================
+function buildEmojiPicker() {
+  const cats = document.getElementById('ep-cats');
+  const grid = document.getElementById('emoji-grid');
+  let first = true;
+  Object.entries(emojiData).forEach(([cat, emojis]) => {
+    const btn = document.createElement('div');
+    btn.className = 'ep-cat' + (first?' active':'');
+    btn.textContent = cat;
+    btn.onclick = () => {
+      document.querySelectorAll('.ep-cat').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      loadEmojis(emojis);
+    };
+    cats.appendChild(btn);
+    if (first) { loadEmojis(emojis); first=false; }
+  });
+}
+
+function loadEmojis(emojis) {
+  const grid = document.getElementById('emoji-grid');
+  grid.innerHTML = emojis.map(e=>`<div class="ep-emoji" onclick="insertEmoji('${e}')">${e}</div>`).join('');
+}
+
+function openEmojiPicker() {
+  document.getElementById('emoji-picker').classList.add('active');
+  document.getElementById('emoji-overlay').style.display = 'block';
+}
+
+function closeEmojiPicker() {
+  document.getElementById('emoji-picker').classList.remove('active');
+  document.getElementById('emoji-overlay').style.display = 'none';
+}
+
+function insertEmoji(e) {
+  const input = document.getElementById('msg-input');
+  input.focus();
+  document.execCommand('insertText', false, e);
+  closeEmojiPicker();
+}
+
+// ==================== CHAT MENU ====================
+function showChatMenu() {
+  const btn = document.getElementById('more-btn');
+  const rect = btn.getBoundingClientRect();
+  const menu = document.getElementById('ctx-menu');
+  menu.innerHTML = `
+    <div class="ctx-item" onclick="clearThisChat()">🗑️ চ্যাট মুছো</div>
+    <div class="ctx-item" onclick="muteContact()">🔕 মিউট করো</div>
+    <div class="ctx-item" onclick="showContactInfo()">👤 প্রোফাইল দেখো</div>
+    <div class="ctx-item" onclick="blockContact()">🚫 ব্লক করো</div>`;
+  menu.style.display = 'block';
+  menu.style.right = '12px';
+  menu.style.left = 'auto';
+  menu.style.top = rect.bottom + 8 + 'px';
+  document.getElementById('ctx-overlay').style.display = 'block';
+}
+
+function clearThisChat() {
+  closeCtxMenu();
+  if (!confirm('এই চ্যাটের সব বার্তা মুছে ফেলবে?')) return;
+  const c = state.currentChat;
+  state.messages[c.id] = [];
+  saveMessages();
+  renderMessages();
+  toast('চ্যাট মুছে ফেলা হয়েছে');
+}
+
+function muteContact() { closeCtxMenu(); toast('মিউট করা হয়েছে 🔕'); }
+function blockContact() { closeCtxMenu(); toast('ব্লক করা হয়েছে 🚫'); }
+function showContactInfo() {
+  closeCtxMenu();
+  const c = state.currentChat || {};
+  toast(`${c.name}\n${c.bio||''}`);
+}
+
+// ==================== PROFILE ====================
+function renderProfile() {
+  if (!state.user) return;
+  document.getElementById('my-name').textContent = state.user.name;
+  const av = document.getElementById('my-avatar');
+  av.textContent = state.user.avatar || '👤';
+  av.style.background = state.user.color || '#6c63ff';
+  av.style.fontSize = '40px';
+  updateProfile();
+}
+
+function updateProfile() {
+  document.getElementById('stat-msgs').textContent = state.totalMsgs;
+  document.getElementById('stat-calls').textContent = state.totalCalls;
+  document.getElementById('stat-friends').textContent = state.contacts.length;
+}
+
+function editProfile() {
+  const name = prompt('নতুন নাম:', state.user.name);
+  if (name && name.trim()) {
+    state.user.name = name.trim();
+    localStorage.setItem('cc_user', JSON.stringify(state.user));
+    renderProfile();
+    toast('প্রোফাইল আপডেট হয়েছে ✅');
+  }
+}
+
+function editAvatar() {
+  const avatars = ['👤','😊','🧑','👨','👩','🧔','👴','👵','🤠','🥳','😎','🤓','🧐','🤩'];
+  const av = avatars[Math.floor(Math.random()*avatars.length)];
+  state.user.avatar = av;
+  localStorage.setItem('cc_user', JSON.stringify(state.user));
+  renderProfile();
+  toast('ছবি পরিবর্তন হয়েছে ' + av);
+}
+
+function toggleNotif() {
+  toast('নোটিফিকেশন সেটিং পরিবর্তিত হয়েছে 🔔');
+}
+
+function toggleDark() { toast('বর্তমানে ডার্ক মোডে আছো 🌙'); }
+
+function clearChats() {
+  if (!confirm('সব চ্যাট মুছে ফেলবে?')) return;
+  state.messages = {};
+  saveMessages();
+  toast('সব চ্যাট মুছে ফেলা হয়েছে 🗑️');
+}
+
+// ==================== TAB NAVIGATION ====================
+function showTab(tab, el) {
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  el.classList.add('active');
+  if (tab === 'calls') { showCallLog(); }
+  else if (tab === 'contacts') { showContactsView(); }
+  else { renderChatList(); }
+}
+
+function showCallLog() {
+  const list = document.getElementById('chat-list');
+  list.innerHTML = `<div style="padding:20px;color:var(--text2);text-align:center">
+    <div style="font-size:40px;margin-bottom:12px">📞</div>
+    <div style="font-weight:700;margin-bottom:8px">কল লগ</div>
+    <div style="font-size:13px">তোমার কল হিস্টোরি এখানে দেখাবে</div>
+    <div style="margin-top:20px;font-size:32px;font-weight:800;color:var(--accent)">${state.totalCalls}</div>
+    <div style="font-size:13px;color:var(--text2)">মোট কল</div>
+  </div>`;
+}
+
+function showContactsView() {
+  const list = document.getElementById('chat-list');
+  list.innerHTML = `<div class="section-head">সব কন্টাক্ট</div>`;
+  state.contacts.forEach(c => {
+    const div = document.createElement('div');
+    div.className = 'chat-item';
+    div.innerHTML = `
+      <div class="avatar ${c.online?'av-online':''}" style="background:${c.color};font-size:26px">${c.avatar}</div>
+      <div class="chat-info">
+        <div class="chat-name">${c.name}</div>
+        <div class="chat-preview">${c.bio||c.phone}</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="icon-btn" onclick="event.stopPropagation();state.currentChat=state.contacts.find(x=>x.id==='${c.id}');startCall('audio')" style="font-size:16px">📞</button>
+      </div>`;
+    div.onclick = () => openChat(c);
+    list.appendChild(div);
+  });
+}
+
+// ==================== INSTALL ====================
+function doInstall() {
+  if (state.installPrompt) {
+    state.installPrompt.prompt();
+    state.installPrompt.userChoice.then(r => {
+      if (r.outcome === 'accepted') toast('ইনস্টল হচ্ছে! 🎉');
+      state.installPrompt = null;
+      document.getElementById('install-banner').classList.remove('show');
+    });
+  } else {
+    toast('ব্রাউজার মেনু থেকে "Add to Home Screen" বেছে নাও 📱');
+  }
+}
+
+// ==================== UTILS ====================
+function now() { return Date.now(); }
+
+function formatTime(ts) {
+  const d = new Date(ts);
+  const h = d.getHours(), m = d.getMinutes();
+  return `${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}`;
+}
+
+function formatDate(ts) {
+  const d = new Date(ts);
+  const today = new Date();
+  if (d.toDateString() === today.toDateString()) return 'আজ';
+  const yesterday = new Date(); yesterday.setDate(yesterday.getDate()-1);
+  if (d.toDateString() === yesterday.toDateString()) return 'গতকাল';
+  return d.toLocaleDateString('bn-BD');
+}
+
+function formatDuration(s) {
+  const m = Math.floor(s/60), sec = s%60;
+  return `${m.toString().padStart(2,'0')}:${sec.toString().padStart(2,'0')}`;
+}
+
+function escapeHtml(text) {
+  if (!text) return '';
+  return text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+}
+
+function scrollToBottom() {
+  const el = document.getElementById('messages');
+  el.scrollTop = el.scrollHeight;
+}
+
+function onMsgScroll() {}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2500);
+}
+</script>
+</body>
+</html>
